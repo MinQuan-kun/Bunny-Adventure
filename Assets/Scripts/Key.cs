@@ -2,20 +2,13 @@ using UnityEngine;
 
 public class Key : MonoBehaviour
 {
-    private void OnTriggerEnter2D(Collider2D other)
+    void OnTriggerEnter2D(Collider2D other)
     {
-        if (other.CompareTag("Player"))
-        {
-            Door.hasKey = true; 
-            
-            Door door = FindFirstObjectByType<Door>(); 
-            if (door != null)
-            {
-                door.OpenDoor();
-            }
-
-            Debug.Log("Đã nhặt chìa khóa!");
-            Destroy(gameObject);
-        }
+        if (!other.TryGetComponent(out Player player) || !player.Run.exit) return;
+        player.Run.exit.OpenDoor();
+        player.Run.Refresh();
+        player.Run.Hint("Door open!");
+        player.Run.Pickup(transform.position);
+        gameObject.SetActive(false);
     }
 }

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Bunny Adventure</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; background: #101932; color: #fff; font: 16px system-ui, sans-serif; overflow: hidden }
+    main { display: grid; place-items: center; width: 100vw; height: 100vh; height: 100dvh }
+    canvas { width: min(100vw, 177.7778vh); width: min(100vw, 177.7778dvh); aspect-ratio: 16/9;
+      height: auto; display: block; outline: none; touch-action: none }
+    #loading { position: absolute; width: min(70vw, 80vh, 520px); text-align: center }
+    img { width: 100%; image-rendering: pixelated }
+    progress { display: block; width: 70%; margin: 1.5rem auto; accent-color: #ffb333 }
+    #rotate { display: none }
+    @media (orientation: portrait) and (pointer: coarse) {
+      #rotate { display: block; position: absolute; top: 80%; color: #ffce58; text-align: center }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <canvas id="game" width="960" height="540" tabindex="0" aria-label="Bunny Adventure"></canvas>
+    <div id="loading" role="status">
+      <img src="./Logo.png" alt="Bunny Adventure">
+      <progress max="1" value="0" aria-label="Loading"></progress>
+      <span>Loading…</span>
+    </div>
+    <p id="rotate">Turn your device sideways to play.</p>
+  </main>
+  <script>
+    const canvas = document.querySelector('#game');
+    const loading = document.querySelector('#loading');
+    const base = './Build/BunnyAdventure-Web';
+    const loader = document.createElement('script');
+    function failed(error) {
+      console.error(error);
+      loading.querySelector('progress').hidden = true;
+      loading.querySelector('span').textContent = 'Unable to load the game. Check WebGL support and refresh.';
+    }
+    loader.src = base + '.loader.js';
+    loader.onerror = failed;
+    loader.onload = () => createUnityInstance(canvas, {
+      dataUrl: base + '.data.unityweb',
+      frameworkUrl: base + '.framework.js.unityweb',
+      codeUrl: base + '.wasm.unityweb',
+      streamingAssetsUrl: './StreamingAssets',
+      productName: 'Bunny Adventure',
+      productVersion: '1.0',
+      devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+      autoSyncPersistentDataPath: true
+    }, value => loading.querySelector('progress').value = value).then(() => {
+      loading.hidden = true;
+      canvas.focus();
+    }).catch(failed);
+    document.head.appendChild(loader);
+  </script>
+</body>
+</html>

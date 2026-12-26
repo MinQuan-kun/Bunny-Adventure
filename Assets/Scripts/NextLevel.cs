@@ -3,20 +3,10 @@ using UnityEngine.SceneManagement;
 
 public class NextLevel : MonoBehaviour
 {
-    public string nextLevelName;
-    public int nextLevelValue; 
-
     public void LoadNextScene()
     {
-        int currentLevelReached = PlayerPrefs.GetInt("LevelReached", 1);
-        
-        if (nextLevelValue > currentLevelReached)
-        {
-            PlayerPrefs.SetInt("LevelReached", nextLevelValue);
-            PlayerPrefs.Save();
-        }
-
-        SceneManager.LoadScene(nextLevelName);
         Time.timeScale = 1f;
+        int next = SceneManager.GetActiveScene().buildIndex + 1;
+        SceneManager.LoadScene(next < SceneManager.sceneCountInBuildSettings ? next : 0);
     }
 }

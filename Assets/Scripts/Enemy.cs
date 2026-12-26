@@ -1,33 +1,29 @@
 using UnityEngine;
 
+[RequireComponent(typeof(Rigidbody2D))]
 public class Enemy : MonoBehaviour
 {
     public float speed = 2f;
     public Transform[] points;
-    private int i;
-    private SpriteRenderer spriteRenderer;
-    void Start()
+    int index;
+    SpriteRenderer visual;
+    Rigidbody2D body;
+
+    void Awake()
     {
-        spriteRenderer = GetComponent<SpriteRenderer>();
+        visual = GetComponent<SpriteRenderer>();
+        body = GetComponent<Rigidbody2D>();
+        body.bodyType = RigidbodyType2D.Kinematic;
+        body.interpolation = RigidbodyInterpolation2D.Interpolate;
     }
-    void Update()
+
+    void FixedUpdate()
     {
         if (points.Length == 0) return;
-
-        if (Vector2.Distance(transform.position, points[i].position) < 0.25f)
-        {
-            i++;
-            if (i >= points.Length)
-            {
-                i = 0;
-            }
-        }
-
-        transform.position = Vector2.MoveTowards(
-            transform.position, 
-            points[i].position, 
-            speed * Time.deltaTime
-        );
-        spriteRenderer.flipX = (transform.position.x - points[i].position.x) < 0f;
+        Vector2 target = points[index].position;
+        Vector2 next = Vector2.MoveTowards(body.position, target, speed * Time.fixedDeltaTime);
+        visual.flipX = next.x > body.position.x;
+        body.MovePosition(next);
+        if (next == target) index = (index + 1) % points.Length;
     }
 }

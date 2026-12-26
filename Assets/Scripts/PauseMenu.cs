@@ -8,15 +8,23 @@ public class PauseMenu : MonoBehaviour
     {
         if (Input.GetKeyDown(KeyCode.Escape))
         {
-            if (container.activeSelf)
-            {
-                ResumeButton();
-            }
-            else
-            {
-                container.SetActive(true);
-                Time.timeScale = 0;
-            }
+            TogglePause();
+        }
+    }
+
+    public void TogglePause()
+    {
+        if (container == null || (!container.activeSelf && Time.timeScale == 0f))
+            return;
+
+        if (container.activeSelf)
+        {
+            ResumeButton();
+        }
+        else
+        {
+            container.SetActive(true);
+            Time.timeScale = 0f;
         }
     }
 

@@ -1,31 +1,27 @@
+using TMPro;
 using UnityEngine;
-using UnityEngine.UI; // Cần thư viện này để chỉnh nút
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 public class LevelButton : MonoBehaviour
 {
     public int levelReq;
     public string levelName;
-    private Button myButton;
 
     void Start()
     {
-        myButton = GetComponent<Button>();
-        int levelReached = PlayerPrefs.GetInt("LevelReached", 1);
-
-        if (levelReq > levelReached)
-        {
-            myButton.interactable = false;
-        }
-        else
-        {
-            myButton.interactable = true; 
-        }
+        var button = GetComponent<Button>();
+        button.interactable = levelReq <= PlayerPrefs.GetInt("LevelReached", 1);
+        var text = GetComponentInChildren<TextMeshProUGUI>();
+        string key = "BestCarrots." + levelReq;
+        string detail = !button.interactable ? "LOCKED" :
+            PlayerPrefs.HasKey(key) ? "BEST  " + PlayerPrefs.GetInt(key) : "PLAY";
+        text.text = $"Level {levelReq}\n<size=50%>{detail}</size>";
     }
 
     public void LoadLevel()
     {
+        Time.timeScale = 1f;
         SceneManager.LoadScene(levelName);
-        Time.timeScale = 1f; 
     }
 }
